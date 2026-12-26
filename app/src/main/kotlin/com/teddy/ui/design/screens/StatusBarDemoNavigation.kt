@@ -3,6 +3,7 @@ package com.teddy.ui.design.screens
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -29,8 +30,12 @@ fun StatusBarDemoNavigation() {
     when (currentPage.value) {
         DemoPage.HOME -> {
             Column(
+                modifier = androidx.compose.ui.Modifier.fillMaxSize(),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
+                verticalArrangement = Arrangement.spacedBy(
+                    space = androidx.compose.ui.unit.dp(16),
+                    alignment = Alignment.CenterVertically
+                )
             ) {
                 FirstStatusBarPage(
                     isOpen = false,
