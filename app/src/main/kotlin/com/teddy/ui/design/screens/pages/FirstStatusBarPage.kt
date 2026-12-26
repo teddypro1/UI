@@ -143,6 +143,7 @@ fun FirstStatusBarPage(
                 text = "Page 1",
                 style = TextStyle(color = Color.White)
             )
-        }\n        Box(Modifier.padding(top = 16.dp))
+        }
+        Box(Modifier.padding(top = 16.dp))
     }
 }
