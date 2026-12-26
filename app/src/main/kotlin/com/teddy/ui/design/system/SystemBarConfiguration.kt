@@ -7,9 +7,26 @@ import android.view.View
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import com.teddy.ui.design.SetStatusBarBackgroundColor
+
+internal val LocalStatusBarColorSetter = staticCompositionLocalOf<(Color) -> Unit> {
+    { _ -> }
+}
+
+/**
+ * Call this from the currently visible screen to choose its Status Bar background.
+ * The actual Status Bar area is drawn by the screen host.
+ */
+@Composable
+fun SetStatusBarBackgroundColor(color: Color) {
+    val setStatusBarColor = LocalStatusBarColorSetter.current
+
+    SideEffect {
+        setStatusBarColor(color)
+    }
+}
 
 enum class StatusBarIconMode {
     FOLLOW_SYSTEM,
