@@ -23,6 +23,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.teddy.ui.design.screens.AdvancedShapePreview
 import com.teddy.ui.design.screens.CircleDesignController
 import com.teddy.ui.design.screens.CircleDesignSettings
 import com.teddy.ui.design.system.ConfigureSystemBars
@@ -47,7 +48,12 @@ fun SecondStatusBarPage(
         val settings = remember {
             mutableStateOf(
                 CircleDesignSettings(
-                    circleSize = preferences.getInt("circleSize", defaultSettings.circleSize),
+                    shapeWidth = preferences.getInt("shapeWidth", preferences.getInt("circleSize", defaultSettings.shapeWidth)),
+                    shapeHeight = preferences.getInt("shapeHeight", preferences.getInt("circleSize", defaultSettings.shapeHeight)),
+                    sides = preferences.getInt("sides", defaultSettings.sides),
+                    cornerRadius = preferences.getInt("cornerRadius", defaultSettings.cornerRadius),
+                    rotation = preferences.getInt("rotation", defaultSettings.rotation),
+                    starDepth = preferences.getInt("starDepth", defaultSettings.starDepth),
                     backgroundColor = preferences.getLong("backgroundColor", defaultSettings.backgroundColor),
                     borderColor = preferences.getLong("borderColor", defaultSettings.borderColor),
                     borderWidth = preferences.getInt("borderWidth", defaultSettings.borderWidth),
@@ -77,33 +83,12 @@ fun SecondStatusBarPage(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Box(
-                    modifier = Modifier
-                        .size(settings.value.circleSize.dp)
-                        .background(Color(settings.value.backgroundColor), CircleShape)
-                        .then(
-                            if (settings.value.borderWidth > 0) {
-                                Modifier.border(
-                                    settings.value.borderWidth.dp,
-                                    Color(settings.value.borderColor),
-                                    CircleShape
-                                )
-                            } else {
-                                Modifier
-                            }
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    BasicText(
-                        text = elapsedTimeNs.value?.let {
-                            String.format(Locale.US, "%.3f ms", it / 1_000_000.0)
-                        } ?: "",
-                        style = TextStyle(
-                            color = Color(settings.value.textColor),
-                            fontSize = settings.value.fontSize.sp
-                        )
-                    )
-                }
+                AdvancedShapePreview(
+                    settings = settings.value,
+                    text = elapsedTimeNs.value?.let {
+                        String.format(Locale.US, "%.3f ms", it / 1_000_000.0)
+                    } ?: ""
+                )
             }
 
             Box(
@@ -116,7 +101,12 @@ fun SecondStatusBarPage(
                     onSettingsChange = { settings.value = it },
                     onSave = {
                         preferences.edit()
-                            .putInt("circleSize", settings.value.circleSize)
+                            .putInt("shapeWidth", settings.value.shapeWidth)
+                            .putInt("shapeHeight", settings.value.shapeHeight)
+                            .putInt("sides", settings.value.sides)
+                            .putInt("cornerRadius", settings.value.cornerRadius)
+                            .putInt("rotation", settings.value.rotation)
+                            .putInt("starDepth", settings.value.starDepth)
                             .putLong("backgroundColor", settings.value.backgroundColor)
                             .putLong("borderColor", settings.value.borderColor)
                             .putInt("borderWidth", settings.value.borderWidth)
