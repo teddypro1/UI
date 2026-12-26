@@ -132,10 +132,11 @@ fun CircleDesignController(
     settings: CircleDesignSettings,
     onSettingsChange: (CircleDesignSettings) -> Unit,
     onSave: () -> Unit,
-    onReset: () -> Unit
+    onReset: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
     Column(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .background(Color(0xF0202020), RoundedCornerShape(12.dp))
             .border(1.dp, Color(0xFF555555), RoundedCornerShape(12.dp))
