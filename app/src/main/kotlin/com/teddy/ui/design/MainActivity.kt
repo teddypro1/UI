@@ -24,10 +24,11 @@ import androidx.compose.foundation.layout.windowInsetsTopHeight
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material3.Text
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -72,29 +73,28 @@ private fun BasicHeader() {
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        BasicText(
             text = "☰",
-            color = Color.White,
-            fontSize = 24.sp
+            style = TextStyle(color = Color.White, fontSize = 24.sp)
         )
         Spacer(Modifier.width(16.dp))
-        Text(
+        BasicText(
             text = "My Application",
-            color = Color.White,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.SemiBold
+            style = TextStyle(
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.SemiBold
+            )
         )
         Spacer(Modifier.weight(1f))
-        Text(
+        BasicText(
             text = "⌕",
-            color = Color.White,
-            fontSize = 28.sp
+            style = TextStyle(color = Color.White, fontSize = 28.sp)
         )
         Spacer(Modifier.width(20.dp))
-        Text(
+        BasicText(
             text = "⋮",
-            color = Color.White,
-            fontSize = 24.sp
+            style = TextStyle(color = Color.White, fontSize = 24.sp)
         )
     }
 }
