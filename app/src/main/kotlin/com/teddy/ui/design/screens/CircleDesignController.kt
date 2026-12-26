@@ -65,16 +65,16 @@ fun AdvancedShapePreview(
                 val pointCount = settings.sides * 2
                 val centerX = size.width / 2f
                 val centerY = size.height / 2f
-                val outerRadius = min(size.width, size.height) / 2f
-                val innerRadius = outerRadius * settings.starDepth / 100f
+                val outerRadiusX = size.width / 2f
+                val outerRadiusY = size.height / 2f
                 val rotationRadians = (settings.rotation - 90) * PI.toFloat() / 180f
                 val points = (0 until pointCount).map { index ->
                     val isOuter = index % 2 == 0
-                    val radius = if (isOuter) outerRadius else innerRadius
+                    val depth = if (isOuter) 1f else settings.starDepth / 100f
                     val angle = rotationRadians + index * 2f * PI.toFloat() / pointCount
                     Offset(
-                        centerX + cos(angle) * radius,
-                        centerY + sin(angle) * radius
+                        centerX + cos(angle) * outerRadiusX * depth,
+                        centerY + sin(angle) * outerRadiusY * depth
                     )
                 }
                 val cutDistance = settings.cornerRadius.dp.toPx()
