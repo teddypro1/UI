@@ -1,6 +1,5 @@
 package com.teddy.ui.design.screens.pages
 
-import android.view.ViewTreeObserver
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -12,11 +11,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
@@ -24,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.teddy.ui.design.system.ConfigureSystemBars
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicBoolean
 
 @Composable
 fun SecondStatusBarPage(
@@ -35,41 +35,22 @@ fun SecondStatusBarPage(
         ConfigureSystemBars()
 
         val view = LocalView.current
-        val elapsedTimeNs = remember { mutableStateOf<Long?>(null) }
-
-        DisposableEffect(view) {
-            val observer = view.viewTreeObserver
-
-            val drawListener = object : ViewTreeObserver.OnDrawListener {
-                private var recorded = false
-
-                override fun onDraw() {
-                    if (recorded) return
-                    recorded = true
-
-                    val endTimeNs = System.nanoTime()
-
-                    if (observer.isAlive) {
-                        observer.removeOnDrawListener(this)
-                    }
-
-                    view.post {
-                        elapsedTimeNs.value = endTimeNs - startTimeNs
-                    }
-                }
-            }
-
-            observer.addOnDrawListener(drawListener)
-
-            onDispose {
-                if (observer.isAlive) {
-                    observer.removeOnDrawListener(drawListener)
-                }
-            }
-        }
+        val elapsedTimeNs = remember(startTimeNs) { mutableStateOf<Long?>(null) }
+        val hasRecordedDraw = remember(startTimeNs) { AtomicBoolean(false) }
 
         Box(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .drawWithContent {
+                    drawContent()
+
+                    if (hasRecordedDraw.compareAndSet(false, true)) {
+                        val endTimeNs = System.nanoTime()
+                        view.post {
+                            elapsedTimeNs.value = endTimeNs - startTimeNs
+                        }
+                    }
+                },
             contentAlignment = Alignment.Center
         ) {
             Box(
