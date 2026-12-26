@@ -24,6 +24,9 @@ fun StatusBarDemoNavigation() {
     val currentPage = remember {
         mutableStateOf(DemoPage.HOME)
     }
+    val transitionStartNs = remember {
+        mutableStateOf(0L)
+    }
 
     BackHandler(enabled = currentPage.value != DemoPage.HOME) {
         currentPage.value = DemoPage.HOME
@@ -41,16 +44,29 @@ fun StatusBarDemoNavigation() {
             ) {
                 FirstStatusBarPage(
                     isOpen = false,
-                    onOpen = { currentPage.value = DemoPage.FIRST }
+                    onOpen = { startTimeNs ->
+                        transitionStartNs.value = startTimeNs
+                        currentPage.value = DemoPage.FIRST
+                    }
                 )
                 SecondStatusBarPage(
                     isOpen = false,
-                    onOpen = { currentPage.value = DemoPage.SECOND }
+                    onOpen = { startTimeNs ->
+                        transitionStartNs.value = startTimeNs
+                        currentPage.value = DemoPage.SECOND
+                    }
                 )
             }
         }
 
-        DemoPage.FIRST -> FirstStatusBarPage(isOpen = true)
-        DemoPage.SECOND -> SecondStatusBarPage(isOpen = true)
+        DemoPage.FIRST -> FirstStatusBarPage(
+            isOpen = true,
+            startTimeNs = transitionStartNs.value
+        )
+
+        DemoPage.SECOND -> SecondStatusBarPage(
+            isOpen = true,
+            startTimeNs = transitionStartNs.value
+        )
     }
 }
