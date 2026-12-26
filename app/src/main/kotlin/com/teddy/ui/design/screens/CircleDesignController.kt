@@ -62,14 +62,15 @@ fun AdvancedShapePreview(
         modifier = modifier
             .size(settings.shapeWidth.dp, settings.shapeHeight.dp)
             .drawBehind {
-                val pointCount = settings.sides * 2
+                val isStar = settings.starDepth < 100
+                val pointCount = if (isStar) settings.sides * 2 else settings.sides
                 val centerX = size.width / 2f
                 val centerY = size.height / 2f
                 val outerRadiusX = size.width / 2f
                 val outerRadiusY = size.height / 2f
                 val rotationRadians = (settings.rotation - 90) * PI.toFloat() / 180f
                 val points = (0 until pointCount).map { index ->
-                    val isOuter = index % 2 == 0
+                    val isOuter = !isStar || index % 2 == 0
                     val depth = if (isOuter) 1f else settings.starDepth / 100f
                     val angle = rotationRadians + index * 2f * PI.toFloat() / pointCount
                     Offset(
@@ -157,7 +158,7 @@ fun CircleDesignController(
         SliderSetting("Rotation", settings.rotation, 0, 360) {
             onSettingsChange(settings.copy(rotation = it))
         }
-        SliderSetting("Star depth", settings.starDepth, 10, 90) {
+        SliderSetting("Star depth (100 = polygon)", settings.starDepth, 10, 100) {
             onSettingsChange(settings.copy(starDepth = it))
         }
         SettingColorRow("Fill", settings.backgroundColor) {
