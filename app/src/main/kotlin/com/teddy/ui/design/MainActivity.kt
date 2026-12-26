@@ -14,9 +14,32 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.statusBars
-import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.foundation.layout.windowInsetsTopHeight
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+
+private val LocalStatusBarColorSetter = staticCompositionLocalOf<(Color) -> Unit> {
+    { _ -> }
+}
+
+/**
+ * Call this from the currently visible screen to choose its Status Bar background.
+ * The actual Status Bar area is drawn centrally by MainActivity.
+ */
+@Composable
+fun SetStatusBarBackgroundColor(color: Color) {
+    val setStatusBarColor = LocalStatusBarColorSetter.current
+
+    SideEffect {
+        setStatusBarColor(color)
+    }
+}
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -32,18 +55,28 @@ class MainActivity : ComponentActivity() {
             )
         )
         setContent {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(Color.White)
+            val statusBarBackgroundColor = remember {
+                mutableStateOf(Color(0xFFFFC0CB))
+            }
+
+            CompositionLocalProvider(
+                LocalStatusBarColorSetter provides { color ->
+                    statusBarBackgroundColor.value = color
+                }
             ) {
                 Box(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .windowInsetsTopHeight(WindowInsets.statusBars)
-                        .background(Color(0xFFFFC0CB))
-                )
-                Box(Modifier.safeDrawingPadding()) {
+                        .fillMaxSize()
+                        .background(Color.White)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .windowInsetsTopHeight(WindowInsets.statusBars)
+                            .background(statusBarBackgroundColor.value)
+                    )
+                    Box(Modifier.safeDrawingPadding()) {
+                    }
                 }
             }
         }
